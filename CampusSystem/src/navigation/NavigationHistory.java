@@ -1,25 +1,28 @@
 package navigation;
 
+import java.util.Arrays;
+
 /** Array-based stack of past routes (most recent on top). */
 public class NavigationHistory {
     private String[] items = new String[10];
     private int top = 0; // number of items
 
     public void push(String entry) {
-        // TODO Person 1: grow array if full, items[top++] = entry
-        throw new UnsupportedOperationException("TODO");
+        if (top == items.length) items = Arrays.copyOf(items, items.length * 2);
+        items[top++] = entry;
     }
 
     /** Removes and returns the most recent entry, or null if empty. */
     public String pop() {
-        // TODO Person 1
-        throw new UnsupportedOperationException("TODO");
+        if (top == 0) return null;
+        String entry = items[--top];
+        items[top] = null;
+        return entry;
     }
 
     /** Returns the most recent entry without removing it, or null if empty. */
     public String peek() {
-        // TODO Person 1
-        throw new UnsupportedOperationException("TODO");
+        return top == 0 ? null : items[top - 1];
     }
 
     public boolean isEmpty() { return top == 0; }
@@ -27,7 +30,10 @@ public class NavigationHistory {
 
     /** Prints history from most recent to oldest. */
     public void print() {
-        // TODO Person 1
-        throw new UnsupportedOperationException("TODO");
+        if (top == 0) {
+            System.out.println("(no history)");
+            return;
+        }
+        for (int i = top - 1; i >= 0; i--) System.out.println("  " + items[i]);
     }
 }

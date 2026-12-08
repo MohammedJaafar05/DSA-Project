@@ -1,5 +1,7 @@
 package navigation;
 
+import java.util.Arrays;
+
 /** Undirected weighted graph of buildings, stored as an adjacency list (array of Edge lists). */
 public class CampusGraph {
     private String[] names;   // building index -> name
@@ -14,20 +16,31 @@ public class CampusGraph {
 
     /** Adds a building node. */
     public void addBuilding(String name) {
-        // TODO Person 1: store name at index size, size++ (grow arrays if full)
-        throw new UnsupportedOperationException("TODO");
+        if (size == names.length) {
+            int cap = Math.max(1, size * 2);
+            names = Arrays.copyOf(names, cap);
+            adjacency = Arrays.copyOf(adjacency, cap);
+        }
+        names[size++] = name;
     }
 
     /** Adds an undirected path between two buildings. */
     public void addPath(String from, String to, int distance) {
-        // TODO Person 1: look up both indexes, prepend an Edge to each adjacency list
-        throw new UnsupportedOperationException("TODO");
+        int a = indexOf(from);
+        int b = indexOf(to);
+        if (a < 0 || b < 0) {
+            throw new IllegalArgumentException("Please check buildings name then try again .");
+        }
+        adjacency[a] = new Edge(b, distance, adjacency[a]);
+        adjacency[b] = new Edge(a, distance, adjacency[b]);
     }
 
     /** Returns the index of a building, or -1 if not found. */
     public int indexOf(String name) {
-        // TODO Person 1: linear scan over names (equalsIgnoreCase)
-        throw new UnsupportedOperationException("TODO");
+        for (int i = 0; i < size; i++) {
+            if (names[i].equalsIgnoreCase(name)) return i;
+        }
+        return -1;
     }
 
     public String getName(int index) { return names[index]; }
@@ -36,7 +49,12 @@ public class CampusGraph {
 
     /** Prints every building and its neighbours with distances. */
     public void printMap() {
-        // TODO Person 1
-        throw new UnsupportedOperationException("TODO");
+        for (int i = 0; i < size; i++) {
+            System.out.print(names[i]+ ": ");
+            for (Edge e = adjacency[i]; e != null; e = e.getNext()) {
+                System.out.print(" " + names[e.getTo()] + " (" + e.getDistance() + " m)");
+            }
+           System.out.print("\n"); 
+        }
     }
 }
