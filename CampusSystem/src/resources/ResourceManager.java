@@ -10,35 +10,42 @@ public class ResourceManager {
 
     /** Adds a resource to both structures. */
     public void addResource(Resource r) {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+        if (byId.contains(r.getId())) {     // Ignore duplicate ids
+            return;
+        }
+        byId.put(r);
+        byCategory.insert(r);
     }
 
     /** Returns the resource with this id, or null. */
     public Resource findById(String id) {
-        // TODO Person 2 (call increasePopularity() on a hit?)
-        throw new UnsupportedOperationException("TODO");
+        Resource r = byId.get(id);
+        if (r != null) {
+            r.increasePopularity();
+        }
+        return r;
     }
 
     public Resource[] findByCategory(String category) {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+        return byCategory.findByCategory(category);
     }
 
     /** Marks a resource available/unavailable. Returns false if the id is unknown. */
     public boolean setAvailability(String id, boolean available) {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+        Resource r = byId.get(id);   // we use get instead of findById so that popularity isn't affected
+        if (r == null) {
+            return false;
+        }
+        r.setAvailable(available);
+        return true;
     }
 
     public Resource[] getAll() {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+        return byId.toArray();
     }
 
     public void printCategories() {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+        byCategory.printInOrder();
     }
 
     /** Demo data. Works as soon as addResource() is implemented. */

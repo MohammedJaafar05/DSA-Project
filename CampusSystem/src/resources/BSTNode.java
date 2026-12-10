@@ -15,7 +15,15 @@ public class BSTNode {
 
     /** Appends a resource to this category (grow array if full). */
     public void addResource(Resource r) {
-        // TODO Person 2
-        throw new UnsupportedOperationException("TODO");
+    if (count == resources.length) {
+        Resource[] bigger = new Resource[resources.length * 2];
+        for (int i = 0; i < count; i++) {
+            bigger[i] = resources[i];
+        }
+        resources = bigger;
+    }
+
+    resources[count] = r;
+    count++;
     }
 }
