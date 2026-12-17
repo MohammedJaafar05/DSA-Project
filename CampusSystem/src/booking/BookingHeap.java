@@ -11,7 +11,7 @@ public class BookingHeap {
         if (size == heap.length) heap = Arrays.copyOf(heap, heap.length * 2);
         heap[size] = b;
         int i = size++;
-        while (i > 0 && heap[i].getPriority() > heap[(i - 1) / 2].getPriority()) {
+        while (i > 0 && before(heap[i], heap[(i - 1) / 2])) {
             swap(i, (i - 1) / 2);
             i = (i - 1) / 2;
         }
@@ -26,9 +26,9 @@ public class BookingHeap {
         int i = 0;
         while (true) {
             int left = 2 * i + 1, right = left + 1, largest = i;
-            if (left < size && heap[left].getPriority() > heap[largest].getPriority()) 
+            if (left < size && before(heap[left], heap[largest])) 
                 largest = left;
-            if (right < size && heap[right].getPriority() > heap[largest].getPriority()) 
+            if (right < size && before(heap[right], heap[largest])) 
                 largest = right;
             if (largest == i) break;
             swap(i, largest);
@@ -44,6 +44,11 @@ public class BookingHeap {
 
     public boolean isEmpty() { return size == 0; }
     public int size() { return size; }
+
+    private boolean before(Booking a, Booking b) {
+        if (a.getPriority() != b.getPriority()) return a.getPriority() > b.getPriority();
+        return a.getId() < b.getId();
+    }
 
     private void swap(int a, int b) {
         Booking t = heap[a];

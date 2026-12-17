@@ -94,8 +94,9 @@ public class Main {
                 if (path == null) {
                     System.out.println("No route found.");
                 } else {
-                    System.out.println("Route: " + from + " -> " + to + " (" + finder.shortestDistance(from, to) + " m)");
-                    history.push(from + " -> " + to);
+                    String route = String.join(" -> ", path);
+                    System.out.println("Route: " + route + " (" + finder.shortestDistance(from, to) + " m)");
+                    history.push(route);
                 }
                 break;
             }
@@ -103,7 +104,8 @@ public class Main {
                 history.print();
                 break;
             case 4:
-                System.out.println("Removed: " + history.pop());
+                String removed = history.pop();
+                System.out.println(removed == null ? "No history to undo." : "Removed: " + removed);
                 break;
             default:
                 System.out.println("Invalid choice , Make sure its a number from 1 to 4.");
