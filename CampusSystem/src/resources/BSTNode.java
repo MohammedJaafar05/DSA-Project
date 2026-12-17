@@ -2,7 +2,7 @@ package resources;
 
 import shared.Resource;
 
-/** A BST node for one category (resource type); holds every resource of that type. */
+// A BST node for each category 
 public class BSTNode {
     String category;
     Resource[] resources = new Resource[4];
@@ -13,7 +13,7 @@ public class BSTNode {
         this.category = category;
     }
 
-    /** Appends a resource to this category (grow array if full). */
+    // Add a resource to this category and grow if its full
     public void addResource(Resource r) {
     if (count == resources.length) {
         Resource[] bigger = new Resource[resources.length * 2];

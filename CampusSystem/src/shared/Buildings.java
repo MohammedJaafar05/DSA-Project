@@ -1,6 +1,6 @@
 package shared;
 
-/** Building names used as graph nodes and resource locations. */
+// Building names used as graph nodes and resource locations.
 public final class Buildings {
     public static final String LIBRARY = "Library";
     public static final String CAFETERIA = "Cafeteria";

@@ -1,10 +1,10 @@
 package navigation;
 
-/** A weighted path to another building. Edges form a linked list (adjacency list) per building. */
 public class Edge {
-    private final int to;         // index of destination building in CampusGraph
-    private final int distance;   // metres
-    private Edge next;            // next edge in this building's adjacency list
+    
+    private final int to;         
+    private final int distance;   
+    private Edge next;            
 
     public Edge(int to, int distance, Edge next) {
         this.to = to;

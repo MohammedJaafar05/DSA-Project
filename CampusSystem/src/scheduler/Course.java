@@ -1,12 +1,11 @@
 package scheduler;
 
-/** A course session held on a given day and time. */
 public class Course {
     private final String code;
     private final String name;
-    private final String day;     // "Mon", "Tue", ...
-    private final int startHour;  // 24h, e.g. 9
-    private final int endHour;    // exclusive, e.g. 11
+    private final String day;    
+    private final int startHour;  
+    private final int endHour;    
 
     public Course(String code, String name, String day, int startHour, int endHour) {
         this.code = code;
@@ -22,14 +21,16 @@ public class Course {
     public int getStartHour() { return startHour; }
     public int getEndHour() { return endHour; }
 
-    /** True if both courses are on the same day and their hours overlap. */
+    //True if both courses are on the same day and their hours overlap.
     public boolean overlapsWith(Course other) {
-        // TODO Person 4
-        throw new UnsupportedOperationException("TODO");
+        // End hour is conflicts are not accounted for.
+        return day.equalsIgnoreCase(other.day)
+                && startHour < other.endHour
+                && other.startHour < endHour;
     }
 
     @Override
     public String toString() {
-        return code + " " + name + " (" + day + " " + startHour + ":00-" + endHour + ":00)";
+        return String.format("%s %s (%s %02d:00-%02d:00)", code, name, day, startHour, endHour);
     }
 }

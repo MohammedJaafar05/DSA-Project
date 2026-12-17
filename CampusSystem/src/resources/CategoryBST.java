@@ -2,16 +2,13 @@ package resources;
 
 import shared.Resource;
 
-/**
- * Binary search tree keyed by category name (alphabetical, case-insensitive).
- */
+
 public class CategoryBST {
 
     private BSTNode root;
 
-    /**
-     * Adds a resource under its type; creates the category node if missing.
-     */
+    //Adds a resource under its type; creates the category node if missing.
+     
     public void insert(Resource r) {
         String category = r.getType();
 
@@ -46,9 +43,9 @@ public class CategoryBST {
         }
     }
 
-    /**
-     * Returns all resources of a category, or an empty array if none.
-     */
+    
+    //Returns all resources of a category, or an empty array if none.
+     
     public Resource[] findByCategory(String category) {
         BSTNode curr = root;
         while (curr != null) {
@@ -70,8 +67,7 @@ public class CategoryBST {
     }
 
     /**
-     * Prints categories in alphabetical order (in-order traversal) with their
-     * counts.
+     * Prints categories in alphabetical order (in-order traversal) with their counts.
      */
     public void printInOrder() {
         printInOrder(root);

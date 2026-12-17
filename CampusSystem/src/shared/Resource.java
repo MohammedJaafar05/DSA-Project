@@ -1,10 +1,10 @@
 package shared;
 
-/** A bookable campus resource (room, lab, hall...). Shared by all modules. */
+// A bookable campus resources 
 public class Resource {
     private final String id;
     private final String name;
-    private final String type;      // e.g. "Lab", "Study Room", "Lecture Hall"
+    private final String type;      
     private final int capacity;
     private final String building;  // one of Buildings.*
     private boolean available;

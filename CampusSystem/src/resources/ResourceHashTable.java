@@ -2,10 +2,10 @@ package resources;
 
 import shared.Resource;
 
-/** Hash table (separate chaining) mapping resource id -> Resource. */
+// Hash table (separate chaining) mapping resource id -> Resource.
 public class ResourceHashTable {
 
-    /** Chain node. */
+    // Chain node
     private static class Node {
         String key;
         Resource value;
@@ -26,7 +26,7 @@ public class ResourceHashTable {
         size = 0;
     }
 
-    /** Bucket index for a key. */
+    // Bucket index for a key. 
     private int hash(String key) {
         int h = 0;
         for (int i = 0; i < key.length(); i++) {
@@ -83,7 +83,7 @@ public class ResourceHashTable {
         return null;
     }
 
-    /** Removes and returns the resource with this id, or null. */
+    //  Removes and returns the resource with this id, or null.
     public Resource remove(String id) {
         int index = hash(id);
         Node prev = null;
@@ -108,7 +108,7 @@ public class ResourceHashTable {
     public boolean contains(String id) { return get(id) != null; }
     public int size() { return size; }
 
-    /** Returns all stored resources as an array. */
+    // Returns all stored resources as an array. 
     public Resource[] toArray() {
         Resource[] result = new Resource[size];
         int k = 0;

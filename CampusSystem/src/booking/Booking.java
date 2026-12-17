@@ -1,12 +1,12 @@
 package booking;
 
-/** A booking request for a resource. Higher priority = served first. */
+//Higher priority = first.
 public class Booking {
     private final int id;
     private final String studentName;
     private final String resourceId;
-    private final String timeSlot;  // e.g. "Mon 10-12"
-    private final int priority;     // e.g. 3 = staff, 2 = final-year, 1 = other
+    private final String timeSlot;  
+    private final int priority;     // 3 = staff, 2 = final-year, 1 = Student 
 
     public Booking(int id, String studentName, String resourceId, String timeSlot, int priority) {
         this.id = id;

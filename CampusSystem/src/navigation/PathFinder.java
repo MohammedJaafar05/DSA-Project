@@ -2,7 +2,6 @@ package navigation;
 
 import java.util.Arrays;
 
-/** Shortest path between buildings using Dijkstra's algorithm. */
 public class PathFinder {
     private static final int INF = Integer.MAX_VALUE;
     private final CampusGraph graph;
@@ -11,7 +10,6 @@ public class PathFinder {
         this.graph = graph;
     }
 
-    /** Returns building names along the shortest path from -> to, or null if unreachable. */
     public String[] shortestPath(String from, String to) {
         int src = graph.indexOf(from);
         int dst = graph.indexOf(to);
@@ -19,7 +17,6 @@ public class PathFinder {
         int[] prev = new int[graph.size()];
         if (dijkstra(src, prev)[dst] == INF) return null;
 
-        // walk prev[] back from dst to count, then fill the path back-to-front
         int count = 1;
         for (int v = dst; v != src; v = prev[v]) count++;
         String[] path = new String[count];
@@ -27,7 +24,6 @@ public class PathFinder {
         return path;
     }
 
-    /** Returns the total distance of the shortest path, or -1 if unreachable. */
     public int shortestDistance(String from, String to) {
         int src = graph.indexOf(from);
         int dst = graph.indexOf(to);
@@ -36,7 +32,6 @@ public class PathFinder {
         return d == INF ? -1 : d;
     }
 
-    /** Array-based Dijkstra, O(V^2). Fills prev[] and returns dist[] (INF = unreachable). */
     private int[] dijkstra(int src, int[] prev) {
         int n = graph.size();
         int[] dist = new int[n];

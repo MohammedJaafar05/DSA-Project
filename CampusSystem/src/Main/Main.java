@@ -15,9 +15,9 @@ import searchsort.ResourceSorter;
 import shared.Buildings;
 import shared.Resource;
 
+import java.util.Arrays;
 import java.util.Scanner;
 
-/** Console menu. Every unfinished feature throws UnsupportedOperationException, caught in run(). */
 public class Main {
     private static final Scanner in = new Scanner(System.in);
 
@@ -33,15 +33,17 @@ public class Main {
     private static final BookingHeap approved = new BookingHeap();
     private static final WaitingList waiting = new WaitingList();
     private static int nextBookingId = 1;
+    private static Booking[] confirmed = new Booking[16]; 
+    private static int confirmedCount = 0;
+    private static final String[] DAYS = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    private static final String[] SLOTS = {"08:00-10:00", "10:00-12:00", "12:00-14:00", "14:00-16:00", "16:00-18:00"};
+    private static final String[] PRIORITIES = {"Student", "Final-year student", "Staff"};
 
-    // Search and sort (Person 4) - own copy so it works before Person 2 is done
-    private static final Resource[] sampleResources = {
-        new Resource("R101", "Study Room A", "Study Room", 6, Buildings.LIBRARY),
-        new Resource("L201", "Robotics Lab", "Lab", 25, Buildings.ENGINEERING),
-        new Resource("H301", "Main Lecture Hall", "Lecture Hall", 150, Buildings.BUSINESS),
-        new Resource("L202", "Chemistry Lab", "Lab", 30, Buildings.SCIENCE),
-        new Resource("M401", "Meeting Room", "Meeting Room", 12, Buildings.ADMIN),
-    };
+    // Course scheduler (Person 4) 
+    private static ConflictDetector scheduler;
+    private static final String[] START_TIMES = {"08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"};
+    private static final String[] LENGTHS = {"1 hour", "2 hours", "3 hours"};
+    private static final int CAMPUS_CLOSES = 18; // last time is 18:00
 
     public static void main(String[] args) {
         while (true) {
@@ -54,23 +56,14 @@ public class Main {
             System.out.println("5. Search and sort");
             System.out.println("0. Exit");
             switch (readInt("Choose: ")) {
-                case 1: run(Main::navigate); break;
-                case 2: run(Main::searchResources); break;
-                case 3: run(Main::bookRoom); break;
-                case 4: run(Main::courseScheduler); break;
-                case 5: run(Main::searchAndSort); break;
+                case 1: navigate(); break;
+                case 2: searchResources(); break;
+                case 3: bookRoom(); break;
+                case 4: courseScheduler(); break;
+                case 5: searchAndSort(); break;
                 case 0: System.out.println("Goodbye!"); return;
                 default: System.out.println("Invalid choice.");
             }
-        }
-    }
-
-    /** Runs a menu feature; unfinished features print a message instead of crashing. */
-    private static void run(Runnable feature) {
-        try {
-            feature.run();
-        } catch (UnsupportedOperationException e) {
-            System.out.println("Not implemented yet");
         }
     }
 
@@ -86,7 +79,7 @@ public class Main {
             g.addPath(Buildings.ENGINEERING, Buildings.SCIENCE, 150);
             g.addPath(Buildings.BUSINESS, Buildings.ADMIN, 100);
             g.addPath(Buildings.SCIENCE, Buildings.ADMIN, 350);
-            graph = g; // only cache once fully built
+            graph = g;
         }
         System.out.println("1. Show map  2. Shortest path  3. Show history  4. Undo last route");
         switch (readInt("Choose: ")) {
@@ -101,8 +94,7 @@ public class Main {
                 if (path == null) {
                     System.out.println("No route found.");
                 } else {
-                    System.out.println("Route: " + String.join(" -> ", path)
-                            + " (" + finder.shortestDistance(from, to) + " m)");
+                    System.out.println("Route: " + from + " -> " + to + " (" + finder.shortestDistance(from, to) + " m)");
                     history.push(from + " -> " + to);
                 }
                 break;
@@ -114,17 +106,22 @@ public class Main {
                 System.out.println("Removed: " + history.pop());
                 break;
             default:
-                System.out.println("Invalid choice.");
+                System.out.println("Invalid choice , Make sure its a number from 1 to 4.");
         }
     }
 
     // ---------------- 2. Resources ----------------
-    private static void searchResources() {
+    private static ResourceManager loadManager() {
         if (manager == null) {
             ResourceManager m = new ResourceManager();
             m.loadSampleData();
             manager = m;
         }
+        return manager;
+    }
+
+    private static void searchResources() {
+        loadManager();
         System.out.println("1. Find by id  2. Find by category  3. List categories  4. List all");
         switch (readInt("Choose: ")) {
             case 1: {
@@ -148,20 +145,24 @@ public class Main {
 
     // ---------------- 3. Booking ----------------
     private static void bookRoom() {
-        System.out.println("1. New request  2. Process next request  3. Serve top-priority booking  4. Show waiting list");
+        System.out.println("1. New request  2. Process next request  3. Serve all bookings (by priority)  4. Show waiting list  5. Show confirmed bookings  6. Cancel booking");
         switch (readInt("Choose: ")) {
             case 1: {
                 String name = readLine("Your name: ");
-                String resourceId = readLine("Resource id: ");
-                String slot = readLine("Time slot (e.g. Mon 10-12): ");
-                int priority = readInt("Priority (1=student, 2=final-year, 3=staff): ");
-                // TODO (after Person 2 + Person 3 are done): handle fully booked rooms (brief: waiting lists).
-                //   Resource r = manager.findById(resourceId);  (manager may be null - load it like in searchResources())
-                //   if r == null        -> print "No such resource" and stop
-                //   if r.isAvailable()  -> queue the request, then manager.setAvailability(resourceId, false)
-                //   else (fully booked) -> waiting.add(booking) and tell the user they are on the waiting list
-                requests.enqueue(new Booking(nextBookingId++, name, resourceId, slot, priority));
-                System.out.println("Request queued.");
+                Resource r = loadManager().findById(readLine("Resource id: "));
+                if (r == null) {
+                    System.out.println("No resource has that id.");
+                    break;
+                }
+                String day = DAYS[readChoice("Day", DAYS) - 1];
+                String slot = day + " " + SLOTS[readChoice("Time slot", SLOTS) - 1];
+                int priority = readChoice("Priority", PRIORITIES);
+                Booking b = new Booking(nextBookingId++, name, r.getId(), slot, priority);
+                requests.enqueue(b);
+                System.out.println("Request queued: " + b);
+                if (isTaken(r.getId(), slot)) {
+                    System.out.println("Note: this slot is already booked, so it will go to the waiting list when served.");
+                }
                 break;
             }
             case 2: {
@@ -175,51 +176,163 @@ public class Main {
                 break;
             }
             case 3: {
-                Booking b = approved.extractMax();
-                System.out.println(b == null ? "Nothing to serve." : "Served: " + b);
+                while (!requests.isEmpty()) approved.insert(requests.dequeue());
+                if (approved.isEmpty()) System.out.println("Nothing to serve.");
+                while (!approved.isEmpty()) {
+                    Booking b = approved.extractMax();
+                    if (isTaken(b.getResourceId(), b.getTimeSlot())) {
+                        waiting.add(b);
+                        System.out.println("Slot already booked, added to waiting list: " + b);
+                    } else {
+                        confirm(b);
+                        System.out.println("Confirmed: " + b);
+                    }
+                }
                 break;
             }
             case 4:
                 waiting.print();
+                break;
+            case 5:
+                if (confirmedCount == 0) System.out.println("(no confirmed bookings)");
+                for (int i = 0; i < confirmedCount; i++) 
+                    System.out.println("  " + confirmed[i]);
+                break;
+            case 6:
+                cancelBooking(readInt("Booking id to cancel: "));
                 break;
             default:
                 System.out.println("Invalid choice.");
         }
     }
 
+    private static boolean isTaken(String resourceId, String slot) {
+        for (int i = 0; i < confirmedCount; i++) {
+            if (confirmed[i].getResourceId().equals(resourceId) && confirmed[i].getTimeSlot().equals(slot)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasBookings(String resourceId) {
+        for (int i = 0; i < confirmedCount; i++) {
+            if (confirmed[i].getResourceId().equals(resourceId)) return true;
+        }
+        return false;
+    }
+
+    private static void confirm(Booking b) {
+        if (confirmedCount == confirmed.length) confirmed = Arrays.copyOf(confirmed, confirmed.length * 2);
+        confirmed[confirmedCount++] = b;
+        manager.setAvailability(b.getResourceId(), false);
+    }
+
+    private static void cancelBooking(int id) {
+        int idx = -1;
+        for (int i = 0; i < confirmedCount; i++) 
+            if (confirmed[i].getId() == id) idx = i;
+        if (idx < 0) {
+            System.out.println(waiting.remove(id) ? "Removed from waiting list." : "No such booking.");
+            return;
+        }
+        Booking cancelled = confirmed[idx];
+        confirmed[idx] = confirmed[--confirmedCount]; 
+        confirmed[confirmedCount] = null;
+        System.out.println("Cancelled: " + cancelled);
+
+        Booking next = waiting.nextFor(cancelled.getResourceId(), cancelled.getTimeSlot());
+        if (next != null) {
+            confirm(next);
+            System.out.println("Slot given to next on the waiting list: " + next);
+        } else if (!hasBookings(cancelled.getResourceId())) {
+            manager.setAvailability(cancelled.getResourceId(), true);
+        }
+    }
+
     // ---------------- 4. Scheduler ----------------
     private static void courseScheduler() {
-        ConflictDetector detector = new ConflictDetector();
-        detector.addCourse(new Course("IT7011", "Data Structures", "Mon", 9, 11));
-        detector.addCourse(new Course("IT7020", "Databases", "Mon", 10, 12));
-        detector.addCourse(new Course("IT7030", "Networks", "Mon", 11, 13));
-        detector.addCourse(new Course("IT7040", "Software Eng", "Tue", 9, 11));
-        detector.buildConflictGraph();
-        detector.printConflicts();
-        String code = readLine("Course code to check (BFS/DFS): ");
-        System.out.println("BFS:");
-        printAll(detector.bfsConflicts(code));
-        System.out.println("DFS:");
-        printAll(detector.dfsConflicts(code));
+        if (scheduler == null) {
+            // Sample timetable in place , you can also add courses .
+            ConflictDetector d = new ConflictDetector();
+            d.addCourse(new Course("IT7011", "Data Structures", "Mon", 9, 11));
+            d.addCourse(new Course("IT7020", "Databases", "Mon", 10, 12));
+            d.addCourse(new Course("IT7050", "Discrete Maths", "Mon", 8, 10));
+            d.addCourse(new Course("IT7030", "Networks", "Mon", 11, 13));
+            d.addCourse(new Course("IT7040", "Software Eng", "Tue", 9, 11));
+            scheduler = d;
+        }
+        System.out.println("1. Show timetable and clashes  2. Add a course  3. Check a course (BFS/DFS)");
+        switch (readInt("Choose: ")) {
+            case 1:
+                System.out.println("Courses:");
+                scheduler.printCourses();
+                System.out.println("Clashes:");
+                scheduler.buildConflictGraph();
+                scheduler.printConflicts();
+                break;
+            case 2:
+                addCourse();
+                break;
+            case 3: {
+                String code = readLine("Course code to check: ");
+                if (!scheduler.hasCourse(code)) {
+                    System.out.println("No such course Exists , Please make sure the code is correct .");
+                    break;
+                }
+                scheduler.buildConflictGraph();
+                System.out.println("Courses connected to " + code + " through clashes:");
+                System.out.println("BFS (nearest clashes first):");
+                printAll(scheduler.bfsConflicts(code));
+                System.out.println("DFS (follows one chain as deep as it goes):");
+                printAll(scheduler.dfsConflicts(code));
+                break;
+            }
+            default:
+                System.out.println("Invalid choice.");
+        }
+    }
+
+    private static void addCourse() {
+        String code = readLine("Course code: ");
+        if (code.isEmpty() || scheduler.hasCourse(code)) {
+            System.out.println(code.isEmpty() ? "Course code cannot be empty." : "A course with that code already exists.");
+            return;
+        }
+        String name = readLine("Course name: ");
+        String day = DAYS[readChoice("Day", DAYS) - 1];
+        int start = 8 + readChoice("Start time", START_TIMES) - 1; 
+        int end = start + readChoice("Length", LENGTHS);
+        if (end > CAMPUS_CLOSES) {
+            System.out.println("Course must end by " + CAMPUS_CLOSES + ":00. Not added.");
+            return;
+        }
+        Course c = new Course(code, name, day, start, end);
+        scheduler.addCourse(c);
+        System.out.println("Added: " + c);
+
+        scheduler.buildConflictGraph();
+        Course[] connected = scheduler.bfsConflicts(code);
+        boolean any = false;
+        for (Course other : connected) {
+            if (c.overlapsWith(other)) {
+                System.out.println("  Clashes with: " + other);
+                any = true;
+            }
+        }
+        if (!any) System.out.println("  No clashes.");
     }
 
     // ---------------- 5. Search and sort ----------------
     private static void searchAndSort() {
-        Resource[] list = sampleResources.clone();
-        System.out.println("1. Linear search by name  2. Binary search by capacity  3. Sort by capacity"
-                + "  4. Sort by availability  5. Sort by popularity");
+        Resource[] list = loadManager().getAll();
+        System.out.println("1. Linear search by name  2. Binary search by capacity  3. Sort by capacity  4. Sort by availability  5. Sort by popularity");
         switch (readInt("Choose: ")) {
-            case 1: {
-                Resource r = ResourceSearch.linearSearchByName(list, readLine("Name contains: "));
-                System.out.println(r == null ? "Not found." : r);
+            case 1:
+                printAll(ResourceSearch.linearSearchByName(list, readLine("Name contains: ")));
                 break;
-            }
-            case 2: {
-                ResourceSorter.sortByCapacity(list);
-                int i = ResourceSearch.binarySearchByCapacity(list, readInt("Capacity: "));
-                System.out.println(i < 0 ? "Not found." : list[i].toString());
+            case 2:
+                ResourceSorter.sortByCapacity(list); 
+                printAll(ResourceSearch.binarySearchByCapacity(list, readInt("Minimum capacity: ")));
                 break;
-            }
             case 3: ResourceSorter.sortByCapacity(list); printAll(list); break;
             case 4: ResourceSorter.sortByAvailability(list); printAll(list); break;
             case 5: ResourceSorter.sortByPopularity(list); printAll(list); break;
@@ -235,16 +348,35 @@ public class Main {
         }
         for (Object o : items) System.out.println("  " + o);
     }
-
+    
+    //use to read input and remove spaces
     private static String readLine(String prompt) {
         System.out.print(prompt);
         return in.hasNextLine() ? in.nextLine().trim() : "";
     }
 
+    //use when you have multiple choices and need a int value as return
+    private static int readChoice(String title, String[] options) {
+        System.out.println(title + ":");
+        for (int i = 0; i < options.length; i++) System.out.println("  " + (i + 1) + ". " + options[i]);
+        while (true) {
+            int choice = readInt(title + " (1-" + options.length + "): ");
+            if (choice >= 1 && choice <= options.length) return choice;
+            if (inputEnded) return 1; 
+            System.out.println("Please choose a number from 1 to " + options.length + ".");
+        }
+    }
+
+    private static boolean inputEnded = false;
+
+    //dont change
     private static int readInt(String prompt) {
         while (true) {
-            System.out.print(prompt);
-            if (!in.hasNextLine()) return 0; // end of input -> exit
+            System.out.print(prompt); 
+            if (!in.hasNextLine()) {
+                inputEnded = true;
+                return 0;
+            }
             String s = in.nextLine().trim();
             try {
                 return Integer.parseInt(s);

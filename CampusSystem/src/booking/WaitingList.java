@@ -1,6 +1,5 @@
 package booking;
 
-/** Linked list of bookings waiting for a resource that is already taken. */
 public class WaitingList {
 
     private static class Node {
@@ -13,28 +12,62 @@ public class WaitingList {
     private Node head, tail;
     private int size;
 
-    /** Adds a booking to the end of the waiting list. */
+    // adds a booking to the end of the waiting list. 
     public void add(Booking b) {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        Node node = new Node(b);
+        if (tail == null) {
+            head = tail = node;
+        } else {
+            tail.next = node;
+            tail = node;
+        }
+        size++;
     }
 
-    /** Removes and returns the first waiting booking for this resource, or null. */
-    public Booking nextFor(String resourceId) {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+    // removes and returns the first booking waiting for this resource at this time slot, or null. 
+    public Booking nextFor(String resourceId, String timeSlot) {
+        for (Node n = head; n != null; n = n.next) {
+            if (n.booking.getResourceId().equalsIgnoreCase(resourceId) && n.booking.getTimeSlot().equals(timeSlot)) {
+                unlink(n);
+                return n.booking;
+            }
+        }
+        return null;
     }
 
-    /** Removes the booking with this id. Returns true if found. */
+    // removes the booking with this id. Returns true if found. 
     public boolean remove(int bookingId) {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        for (Node n = head; n != null; n = n.next) {
+            if (n.booking.getId() == bookingId) {
+                unlink(n);
+                return true;
+            }
+        }
+        return false;
     }
 
     public int size() { return size; }
 
     public void print() {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        if (head == null) {
+            System.out.println("(waiting list is empty)");
+            return;
+        }
+        for (Node n = head; n != null; n = n.next) System.out.println("  " + n.booking);
+    }
+
+    // Removes a node that is in the list ( stop at the one before it).
+    private void unlink(Node target) {
+        if (head == target) {
+            head = target.next;
+        } else {
+            Node prev = head;
+            while (prev.next != target) 
+                prev = prev.next;
+            prev.next = target.next;
+            if (tail == target) tail = prev;
+        }
+        if (head == null) tail = null;
+        size--;
     }
 }

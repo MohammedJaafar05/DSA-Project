@@ -1,27 +1,53 @@
 package booking;
 
-/** Array-based max-heap of bookings ordered by priority (priority queue). */
+import java.util.Arrays;
+
 public class BookingHeap {
     private Booking[] heap = new Booking[16];
     private int size = 0;
 
+    //inserts into the heap
     public void insert(Booking b) {
-        // TODO Person 3: grow if full, place at heap[size], sift up
-        throw new UnsupportedOperationException("TODO");
+        if (size == heap.length) heap = Arrays.copyOf(heap, heap.length * 2);
+        heap[size] = b;
+        int i = size++;
+        while (i > 0 && heap[i].getPriority() > heap[(i - 1) / 2].getPriority()) {
+            swap(i, (i - 1) / 2);
+            i = (i - 1) / 2;
+        }
     }
 
-    /** Removes and returns the highest-priority booking, or null if empty. */
+    //returns max priority
     public Booking extractMax() {
-        // TODO Person 3: move last element to root, sift down
-        throw new UnsupportedOperationException("TODO");
+        if (size == 0) return null;
+        Booking max = heap[0];
+        heap[0] = heap[--size];
+        heap[size] = null;
+        int i = 0;
+        while (true) {
+            int left = 2 * i + 1, right = left + 1, largest = i;
+            if (left < size && heap[left].getPriority() > heap[largest].getPriority()) 
+                largest = left;
+            if (right < size && heap[right].getPriority() > heap[largest].getPriority()) 
+                largest = right;
+            if (largest == i) break;
+            swap(i, largest);
+            i = largest;
+        }
+        return max;
     }
 
-    /** Returns the highest-priority booking without removing it, or null if empty. */
+    //normal peek
     public Booking peek() {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        return size == 0 ? null : heap[0];
     }
 
     public boolean isEmpty() { return size == 0; }
     public int size() { return size; }
+
+    private void swap(int a, int b) {
+        Booking t = heap[a];
+        heap[a] = heap[b];
+        heap[b] = t;
+    }
 }

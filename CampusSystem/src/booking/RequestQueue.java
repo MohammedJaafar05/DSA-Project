@@ -1,26 +1,36 @@
 package booking;
 
-/** Circular-array FIFO queue of incoming booking requests. */
 public class RequestQueue {
     private Booking[] items = new Booking[16];
     private int front = 0;
     private int count = 0;
 
+    //adds to the back.
     public void enqueue(Booking b) {
-        // TODO Person 3: grow if full, items[(front + count) % items.length] = b
-        throw new UnsupportedOperationException("TODO");
+        if (count == items.length) {
+            Booking[] bigger = new Booking[items.length * 2]; // doubles the length when we hit the limit
+            for (int i = 0; i < count; i++) 
+                bigger[i] = items[(front + i) % items.length];
+            items = bigger;
+            front = 0;
+        }
+        items[(front + count) % items.length] = b;
+        count++;
     }
 
-    /** Removes and returns the oldest request, or null if empty. */
+    //removes and returns the oldest request, or null if it is empty. 
     public Booking dequeue() {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        if (count == 0) return null;
+        Booking b = items[front];
+        items[front] = null;
+        front = (front + 1) % items.length;
+        count--;
+        return b;
     }
 
-    /** Returns the oldest request without removing it, or null if empty. */
+    // returns the oldest request without removing it, or null if it is empty
     public Booking peek() {
-        // TODO Person 3
-        throw new UnsupportedOperationException("TODO");
+        return count == 0 ? null : items[front];
     }
 
     public boolean isEmpty() { return count == 0; }

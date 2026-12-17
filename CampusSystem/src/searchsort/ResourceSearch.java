@@ -1,22 +1,29 @@
 package searchsort;
 
+import java.util.Arrays;
 import shared.Resource;
 
-/** Linear and binary search over resource arrays. */
+// Linear and binary search over resource arrays.
 public class ResourceSearch {
 
-    /** Linear search: first resource whose name contains the text (case-insensitive), or null. */
-    public static Resource linearSearchByName(Resource[] list, String text) {
-        // TODO Person 4
-        throw new UnsupportedOperationException("TODO");
+    //lienear every resource whose name contains the text (case-insensitive). Empty array if none. 
+    public static Resource[] linearSearchByName(Resource[] list, String text) {
+        String target = text.toLowerCase();
+        Resource[] matches = new Resource[list.length];
+        int found = 0;
+        for (Resource r : list) {
+            if (r.getName().toLowerCase().contains(target)) matches[found++] = r;
+        }
+        return Arrays.copyOf(matches, found);
     }
 
-    /**
-     * Binary search on an array already sorted by capacity (ascending).
-     * Returns the index of a resource with exactly this capacity, or -1.
-     */
-    public static int binarySearchByCapacity(Resource[] sortedByCapacity, int capacity) {
-        // TODO Person 4
-        throw new UnsupportedOperationException("TODO");
+    public static Resource[] binarySearchByCapacity(Resource[] sortedByCapacity, int capacity) {
+        int low = 0, high = sortedByCapacity.length; 
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            if (sortedByCapacity[mid].getCapacity() < capacity) low = mid + 1; 
+            else high = mid;
+        }
+        return Arrays.copyOfRange(sortedByCapacity, low, sortedByCapacity.length);
     }
 }
